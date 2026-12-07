@@ -1,12 +1,12 @@
 {
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Terminal User Interface for Microsoft Teams using Microsoft Graph API",
   "homepage": "https://github.com/craetive-australia/teams-tui",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/craetive-australia/teams-tui/releases/download/v0.1.7/teams-tui-windows-amd64.exe.zip",
-      "hash": "da2584624b5c6ef65f38d918e336b95e08cb1666c0d45f9a4fe69f94a041fd79"
+      "url": "https://github.com/craetive-australia/teams-tui/releases/download/v0.1.8/teams-tui-windows-amd64.exe.zip",
+      "hash": "a4cfdeaf5f3601b926f902665de9a3749822eea9ade7edc878da9769e0789c99"
     }
   },
   "extract_dir": "",
