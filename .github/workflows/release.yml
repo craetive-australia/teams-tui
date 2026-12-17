@@ -102,9 +102,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref_name }}
+          persist-credentials: false
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
@@ -184,6 +185,27 @@ jobs:
           draft: false
           generate_release_notes: true
 
+  attach-sbom:
+    name: Attach CycloneDX SBOM to Release
+    needs: [check-release, security, build-and-release]
+    if: always() && needs.security.result == 'success' && needs.check-release.result == 'success' && (needs.build-and-release.result == 'success' || needs.build-and-release.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download CycloneDX SBOM Artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom
+
+      - name: Rename SBOM for Release Asset
+        run: mv sbom/sbom.cdx.json teams-tui-sbom.cdx.json
+
+      - name: Upload SBOM to GitHub Release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          files: teams-tui-sbom.cdx.json
+
   publish-crates-io:
     name: Publish to crates.io
     needs: [check-release, build-and-release]
@@ -192,9 +214,10 @@ jobs:
     continue-on-error: true
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.inputs.tag || github.ref_name }}
+          persist-credentials: false
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
@@ -230,7 +253,9 @@ jobs:
       INPUT_TAG: ${{ github.event.inputs.tag }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Update Homebrew Formula
         run: |
